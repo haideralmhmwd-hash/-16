@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أشجار البحث الثنائية - خوارزميات وبنى معطيات 1</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #1a2a3a;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --purple: #9b59b6;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark), var(--primary));
+            color: var(--light);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+        
+        header {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 3px solid var(--secondary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .university {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin: 15px 0;
+            color: var(--secondary);
+            text-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--light);
+            margin-bottom: 15px;
+        }
+        
+        .lecture-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .info-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            min-width: 200px;
+        }
+        
+        .tab:hover {
+            background: rgba(52, 152, 219, 0.2);
+        }
+        
+        .tab.active {
+            background: rgba(52, 152, 219, 0.4);
+            border-bottom: 3px solid var(--secondary);
+        }
+        
+        .content-section {
+            display: none;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        h2 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            background: var(--secondary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        h3 {
+            color: var(--success);
+            margin: 20px 0 15px;
+            font-size: 1.4rem;
+        }
+        
+        .definition-box {
+            background: rgba(39, 174, 96, 0.15);
+            border-left: 4px solid var(--success);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .formula {
+            background: rgba(155, 89, 182, 0.15);
+            border-left: 4px solid var(--purple);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        
+        .bst-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .bst-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .bst-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            border-color: var(--secondary);
+        }
+        
+        .bst-header {
+            background: rgba(52, 152, 219, 0.3);
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .bst-content {
+            padding: 20px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .tree-container {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .tree-node {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        
+        .tree-node.active {
+            background: var(--accent);
+            transform: scale(1.2);
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.7);
+        }
+        
+        .tree-node.min {
+            background: var(--success);
+            box-shadow: 0 0 10px rgba(39, 174, 96, 0.5);
+        }
+        
+        .tree-node.max {
+            background: var(--warning);
+            box-shadow: 0 0 10px rgba(243, 156, 18, 0.5);
+        }
+        
+        .tree-line {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            transform-origin: top left;
+            z-index: 1;
+        }
+        
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .operation-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+        
+        .step-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            min-width: 100px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .step-card.active {
+            background: var(--accent);
+            transform: scale(1.05);
+        }
+        
+        .comparison {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+        }
+        
+        .btn-prev {
+            background: linear-gradient(to right, var(--dark), var(--primary));
+            color: white;
+        }
+        
+        .btn-next {
+            background: linear-gradient(to left, var(--secondary), #1e5799);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .operation-controls {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .op-btn {
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: none;
+            background: var(--purple);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .op-btn:hover {
+            background: #8e44ad;
+            transform: translateY(-3px);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+        
+        .deletion-case {
+            background: rgba(231, 76, 60, 0.15);
+            border-left: 4px solid var(--accent);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .bst-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="university">
+            <h3>جامعة حمص - كلية الهندسة المعلوماتية</h3>
+        </div>
+        <h1>أشجار البحث الثنائية (BST) <i class="fas fa-tree"></i></h1>
+        <p class="subtitle">المحاضرة السادسة عشر - خوارزميات وبنى معطيات 1</p>
+        
+        <div class="lecture-info">
+            <div class="info-card">
+                <i class="fas fa-user"></i>
+                <span>إعداد: د. ناديا خرسان</span>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-calendar"></i>
+                <span>العام الدراسي: 2023-2024</span>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-book"></i>
+                <span>المادة: خوارزميات وبنى معطيات 1</span>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="definition">التعريف والخصائص</div>
+            <div class="tab" data-tab="operations">العمليات الأساسية</div>
+            <div class="tab" data-tab="search">البحث</div>
+            <div class="tab" data-tab="insert">الإضافة</div>
+            <div class="tab" data-tab="delete">الحذف</div>
+        </div>
+        
+        <!-- التعريف والخصائص -->
+        <div class="content-section active" id="definition">
+            <h2><i class="fas fa-book"></i> تعريف أشجار البحث الثنائية (BST)</h2>
+            
+            <div class="definition-box">
+                <p>شجرة البحث الثنائية (BST) هي شجرة ثنائية تحقق الشروط التالية:</p>
+                <ul>
+                    <li>كل عقدة لها قيمة مفتاحية (key) مميزة (لا توجد قيم مكررة)</li>
+                    <li>القيم في الشجرة الفرعية اليسارية أصغر من قيمة الجذر</li>
+                    <li>القيم في الشجرة الفرعية اليمينية أكبر من قيمة الجذر</li>
+                    <li>كل من الشجرة الفرعية اليسارية واليمينية هي شجرة بحث ثنائية</li>
+                </ul>
+            </div>
+            
+            <h3>التمثيل الرياضي</h3>
+            <div class="formula">
+                لكل عقدة V: <br>
+                جميع القيم في اليسار &lt; V &lt; جميع القيم في اليمين
+            </div>
+            
+            <h3>أمثلة على أشجار BST وأشجار غير BST</h3>
+            <div class="bst-grid">
+                <div class="bst-card">
+                    <div class="bst-header">شجرة BST صحيحة</div>
+                    <div class="bst-content">
+                        <div class="tree-container" id="correctBST">
+                            <!-- سيتم توليد الشجرة بالجافاسكريبت -->
+                        </div>
+                        <p>In-order: 5, 15, 22, 30, 35, 60, 70, 80</p>
+                    </div>
+                </div>
+                
+                <div class="bst-card">
+                    <div class="bst-header">شجرة غير BST</div>
+                    <div class="bst-content">
+                        <div class="tree-container" id="incorrectBST">
+                            <!-- سيتم توليد الشجرة بالجافاسكريبت -->
+                        </div>
+                        <p>In-order: 12, 15, 10, 22, 25, 30</p>
+                        <p style="color: var(--accent); margin-top: 10px;">(10 &lt; 12 لكنها في اليمين)</p>
+                    </div>
+                </div>
+            </div>
+            
+            <h3>خصائص BST</h3>
+            <div class="comparison">
+                <ul>
+                    <li>عند التنقل باستخدام In-order نحصل على القيم مرتبة تصاعدياً</li>
+                    <li>البحث والإضافة والحذف يتم في وقت O(h) حيث h ارتفاع الشجرة</li>
+                    <li>في الحالة المتوازنة يكون h = O(log n)</li>
+                    <li>في الحالة الأسوأ (شجرة خطية) يكون h = O(n)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- العمليات الأساسية -->
+        <div class="content-section" id="operations">
+            <h2><i class="fas fa-cogs"></i> العمليات الأساسية على BST</h2>
+            
+            <div class="bst-grid">
+                <div class="bst-card">
+                    <div class="bst-header">البحث (Search)</div>
+                    <div class="bst-content">
+                        <i class="fas fa-search" style="font-size: 3rem; color: var(--secondary); margin-bottom: 15px;"></i>
+                        <p>البحث عن قيمة محددة في الشجرة</p>
+                        <div class="formula" style="margin-top: 15px; font-size: 1rem;">
+                            التعقيد: O(h)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bst-card">
+                    <div class="bst-header">الإضافة (Insertion)</div>
+                    <div class="bst-content">
+                        <i class="fas fa-plus-circle" style="font-size: 3rem; color: var(--success); margin-bottom: 15px;"></i>
+                        <p>إضافة عقدة جديدة مع الحفاظ على خصائص BST</p>
+                        <div class="formula" style="margin-top: 15px; font-size: 1rem;">
+                            التعقيد: O(h)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bst-card">
+                    <div class="bst-header">الحذف (Deletion)</div>
+                    <div class="bst-content">
+                        <i class="fas fa-minus-circle" style="font-size: 3rem; color: var(--accent); margin-bottom: 15px;"></i>
+                        <p>حذف عقدة مع الحفاظ على خصائص BST</p>
+                        <div class="formula" style="margin-top: 15px; font-size: 1rem;">
+                            التعقيد: O(h)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bst-card">
+                    <div class="bst-header">القيم القصوى (Min/Max)</div>
+                    <div class="bst-content">
+                        <i class="fas fa-arrow-up" style="font-size: 3rem; color: var(--warning); margin-bottom: 15px;"></i>
+                        <p>إيجاد أصغر أو أكبر قيمة في الشجرة</p>
+                        <div class="formula" style="margin-top: 15px; font-size: 1rem;">
+                            التعقيد: O(h)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <h3>هيكل البيانات في C++</h3>
+            <div class="code-block">
+                <p style="color: #66d9ef;">struct</p> <p style="color: #f8f8f2;"> Node {</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #66d9ef;">int</p> <p style="color: #f8f8f2;"> data;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #66d9ef;">struct</p> <p style="color: #f8f8f2;"> Node* left;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #66d9ef;">struct</p> <p style="color: #f8f8f2;"> Node* right;</p>
+                <p style="color: #f8f8f2;">};</p>
+                <br>
+                <p style="color: #66d9ef;">typedef struct</p> <p style="color: #f8f8f2;"> Node* BST;</p>
+            </div>
+        </div>
+        
+        <!-- البحث -->
+        <div class="content-section" id="search">
+            <h2><i class="fas fa-search"></i> البحث في شجرة BST</h2>
+            
+            <div class="definition-box">
+                <p>خوارزمية البحث في شجرة BST:</p>
+                <ol>
+                    <li>ابدأ من الجذر</li>
+                    <li>إذا كانت القيمة تساوي قيمة الجذر، تم العثور على العنصر</li>
+                    <li>إذا كانت القيمة أصغر من الجذر، انتقل إلى اليسار</li>
+                    <li>إذا كانت القيمة أكبر من الجذر، انتقل إلى اليمين</li>
+                    <li>إذا وصلت إلى NULL، العنصر غير موجود</li>
+                </ol>
+            </div>
+            
+            <h3>مثال توضيحي: البحث عن القيمة 20</h3>
+            <div class="tree-container" id="searchTree">
+                <!-- سيتم توليد الشجرة بالجافاسكريبت -->
+            </div>
+            
+            <div class="operation-steps" id="searchSteps">
+                <!-- سيتم توليد الخطوات بالجافاسكريبت -->
+            </div>
+            
+            <h3>التنفيذ باستخدام العودية (Recursive)</h3>
+            <div class="code-block">
+                <p style="color: #66d9ef;">struct</p> <p style="color: #f8f8f2;"> Node* search(BST root, </p><p style="color: #66d9ef;">int</p> <p style="color: #f8f8f2;"> x) {</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (root == </p><p style="color: #ae81ff;">NULL</p> <p style="color: #f8f8f2;">|| root->data == x)</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">return</p> <p style="color: #f8f8f2;"> root;</p>
+                <br>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (x < root->data)</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">return</p> <p style="color: #f8f8f2;"> search(root->left, x);</p>
+                <br>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">return</p> <p style="color: #f8f8f2;"> search(root->right, x);</p>
+                <p style="color: #f8f8f2;">}</p>
+            </div>
+            
+            <h3>التنفيذ باستخدام التكرار (Iterative)</h3>
+            <div class="code-block">
+                <p style="color: #66d9ef;">struct</p> <p style="color: #f8f8f2;"> Node* iter_search(BST root, </p><p style="color: #66d9ef;">int</p> <p style="color: #f8f8f2;"> x) {</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;BST ptr = root;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">while</p> <p style="color: #f8f8f2;"> (ptr != </p><p style="color: #ae81ff;">NULL</p><p style="color: #f8f8f2;">) {</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (ptr->data == x)</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">return</p> <p style="color: #f8f8f2;"> ptr;</p>
+                <br>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (x < ptr->data)</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ptr = ptr->left;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">else</p></p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ptr = ptr->right;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">return</p> <p style="color: #f8f8f2;"> </p><p style="color: #ae81ff;">NULL</p><p style="color: #f8f8f2;">;</p>
+                <p style="color: #f8f8f2;">}</p>
+            </div>
+        </div>
+        
+        <!-- الإضافة -->
+        <div class="content-section" id="insert">
+            <h2><i class="fas fa-plus-circle"></i> الإضافة إلى شجرة BST</h2>
+            
+            <div class="definition-box">
+                <p>خوارزمية الإضافة إلى شجرة BST:</p>
+                <ol>
+                    <li>ابدأ من الجذر</li>
+                    <li>إذا كانت الشجرة فارغة، أنشئ عقدة جديدة كجذر</li>
+                    <li>قارن القيمة مع العقدة الحالية</li>
+                    <li>إذا كانت أصغر، انتقل إلى اليسار</li>
+                    <li>إذا كانت أكبر، انتقل إلى اليمين</li>
+                    <li>عند الوصول إلى NULL، أضف العقدة الجديدة</li>
+                </ol>
+            </div>
+            
+            <h3>مثال توضيحي: إضافة القيم 8, 4, 6, 15</h3>
+            <div class="tree-container" id="insertTree">
+                <!-- سيتم توليد الشجرة بالجافاسكريبت -->
+            </div>
+            
+            <div class="operation-steps" id="insertSteps">
+                <!-- سيتم توليد الخطوات بالجافاسكريبت -->
+            </div>
+            
+            <h3>التنفيذ باستخدام العودية</h3>
+            <div class="code-block">
+                <p style="color: #66d9ef;">void</p> <p style="color: #f8f8f2;"> insertNode(BST &root, </p><p style="color: #66d9ef;">int</p> <p style="color: #f8f8f2;"> x) {</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (root == </p><p style="color: #ae81ff;">NULL</p><p style="color: #f8f8f2;">) {</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;root = </p><p style="color: #f92672;">new</p> <p style="color: #f8f8f2;"> Node();</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;root->data = x;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;root->left = root->right = </p><p style="color: #ae81ff;">NULL</p><p style="color: #f8f8f2;">;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">else</p> <p style="color: #f8f8f2;"> </p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (x == root->data)</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">return</p><p style="color: #f8f8f2;">;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">else</p> <p style="color: #f8f8f2;"> </p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (x < root->data)</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;insertNode(root->left, x);</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">else</p></p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;insertNode(root->right, x);</p>
+                <p style="color: #f8f8f2;">}</p>
+            </div>
+            
+            <h3>إيجاد القيم القصوى</h3>
+            <div class="bst-grid">
+                <div class="bst-card">
+                    <div class="bst-header">أصغر قيمة (Minimum)</div>
+                    <div class="bst-content">
+                        <div class="tree-container" id="minTree">
+                            <!-- سيتم توليد الشجرة بالجافاسكريبت -->
+                        </div>
+                        <div class="code-block" style="margin-top: 15px; font-size: 0.9rem;">
+                            <p style="color: #66d9ef;">Node</p><p style="color: #f8f8f2;">* minNode(BST root) {</p>
+                            <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">while</p> <p style="color: #f8f8f2;">(root->left != </p><p style="color: #ae81ff;">NULL</p><p style="color: #f8f8f2;">)</p>
+                            <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;root = root->left;</p>
+                            <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">return</p> <p style="color: #f8f8f2;"> root;</p>
+                            <p style="color: #f8f8f2;">}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bst-card">
+                    <div class="bst-header">أكبر قيمة (Maximum)</div>
+                    <div class="bst-content">
+                        <div class="tree-container" id="maxTree">
+                            <!-- سيتم توليد الشجرة بالجافاسكريبت -->
+                        </div>
+                        <div class="code-block" style="margin-top: 15px; font-size: 0.9rem;">
+                            <p style="color: #66d9ef;">Node</p><p style="color: #f8f8f2;">* maxNode(BST root) {</p>
+                            <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">while</p> <p style="color: #f8f8f2;">(root->right != </p><p style="color: #ae81ff;">NULL</p><p style="color: #f8f8f2;">)</p>
+                            <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;root = root->right;</p>
+                            <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">return</p> <p style="color: #f8f8f2;"> root;</p>
+                            <p style="color: #f8f8f2;">}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- الحذف -->
+        <div class="content-section" id="delete">
+            <h2><i class="fas fa-minus-circle"></i> الحذف من شجرة BST</h2>
+            
+            <div class="definition-box">
+                <p>عند حذف عقدة من شجرة BST، هناك ثلاث حالات:</p>
+            </div>
+            
+            <div class="deletion-case">
+                <h3>1. حذف عقدة ورقية</h3>
+                <p>قم بحذف العقدة مباشرة</p>
+                <div class="tree-container" id="deleteLeaf">
+                    <!-- سيتم توليد الشجرة بالجافاسكريبت -->
+                </div>
+            </div>
+            
+            <div class="deletion-case">
+                <h3>2. حذف عقدة لها ابن واحد</h3>
+                <p>استبدل العقدة بابنها</p>
+                <div class="tree-container" id="deleteOneChild">
+                    <!-- سيتم توليد الشجرة بالجافاسكريبت -->
+                </div>
+            </div>
+            
+            <div class="deletion-case">
+                <h3>3. حذف عقدة لها ابنان</h3>
+                <p>استبدل العقدة بأكبر قيمة في اليسار أو أصغر قيمة في اليمين</p>
+                <div class="tree-container" id="deleteTwoChildren">
+                    <!-- سيتم توليد الشجرة بالجافاسكريبت -->
+                </div>
+            </div>
+            
+            <h3>التنفيذ باستخدام العودية</h3>
+            <div class="code-block">
+                <p style="color: #66d9ef;">BST</p> <p style="color: #f8f8f2;"> deleteNode(BST root, </p><p style="color: #66d9ef;">int</p> <p style="color: #f8f8f2;"> x) {</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (root == </p><p style="color: #ae81ff;">NULL</p><p style="color: #f8f8f2;">) </p><p style="color: #f92672;">return</p> <p style="color: #f8f8f2;"> root;</p>
+                <br>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (x < root->data)</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;root->left = deleteNode(root->left, x);</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">else</p> <p style="color: #f8f8f2;"> </p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (x > root->data)</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;root->right = deleteNode(root->right, x);</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">else</p> <p style="color: #f8f8f2;"> {</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><span style="color: #a6e22e;">// الحالة 1: عقدة بدون أبناء أو بعمر واحد</span>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (root->left == </p><p style="color: #ae81ff;">NULL</p><p style="color: #f8f8f2;">) {</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BST temp = root->right;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">delete</p> <p style="color: #f8f8f2;"> root;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">return</p> <p style="color: #f8f8f2;"> temp;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} </p><p style="color: #f92672;">else</p> <p style="color: #f8f8f2;"> </p><p style="color: #f92672;">if</p> <p style="color: #f8f8f2;"> (root->right == </p><p style="color: #ae81ff;">NULL</p><p style="color: #f8f8f2;">) {</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BST temp = root->left;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">delete</p> <p style="color: #f8f8f2;"> root;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">return</p> <p style="color: #f8f8f2;"> temp;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+                <br>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p><span style="color: #a6e22e;">// الحالة 2: عقدة لها ابنان</span>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BST temp = minNode(root->right);</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;root->data = temp->data;</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;root->right = deleteNode(root->right, temp->data);</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+                <p style="color: #f8f8f2;">&nbsp;&nbsp;&nbsp;&nbsp;</p><p style="color: #f92672;">return</p> <p style="color: #f8f8f2;"> root;</p>
+                <p style="color: #f8f8f2;">}</p>
+            </div>
+            
+            <h3>ارتفاع شجرة BST</h3>
+            <div class="comparison">
+                <ul>
+                    <li>إذا تم إضافة العناصر مرتبة: h = n-1 (شجرة خطية)</li>
+                    <li>إذا تم إضافة العناصر بشكل عشوائي: h = O(log n)</li>
+                    <li>في الحالة المتوسطة: h ≈ 1.39 log₂ n</li>
+                </ul>
+                <div class="tree-container" id="heightTree">
+                    <!-- سيتم توليد الشجرة بالجافاسكريبت -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="btn btn-prev">
+                <i class="fas fa-arrow-right"></i> المحاضرة السابقة
+            </button>
+            <button class="btn btn-next">
+                المحاضرة التالية <i class="fas fa-arrow-left"></i>
+            </button>
+        </div>
+    </div>
+    
+    <footer>
+        <p>إعداد: د. ناديا خرسان | جامعة حمص - كلية الهندسة المعلوماتية | خوارزميات وبنى معطيات 1</p>
+        <p>جميع الحقوق محفوظة © 2025</p>
+    </footer>
+    
+    <script>
+        // تعريف هيكل العقدة
+        class TreeNode {
+            constructor(value, x, y) {
+                this.value = value;
+                this.x = x;
+                this.y = y;
+                this.left = null;
+                this.right = null;
+            }
+        }
+        
+        // تنظيم التبويبات
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // إزالة النشاط من جميع التبويبات
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                
+                // إضافة النشاط للتبويب المحدد
+                tab.classList.add('active');
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // دالة لرسم شجرة
+        function drawTree(containerId, nodes, lines, activeNode = null, minNode = null, maxNode = null) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            // رسم الخطوط أولاً
+            lines.forEach(line => {
+                const div = document.createElement('div');
+                div.className = 'tree-line';
+                div.style.width = `${line.width}px`;
+                div.style.height = '2px';
+                div.style.left = `${line.x}px`;
+                div.style.top = `${line.y}px`;
+                div.style.transform = `rotate(${line.rotation}deg)`;
+                container.appendChild(div);
+            });
+            
+            // ثم رسم العقد
+            nodes.forEach(node => {
+                const div = document.createElement('div');
+                div.className = 'tree-node';
+                if (activeNode === node.value) {
+                    div.classList.add('active');
+                }
+                if (minNode === node.value) {
+                    div.classList.add('min');
+                }
+                if (maxNode === node.value) {
+                    div.classList.add('max');
+                }
+                div.style.left = `${node.x}px`;
+                div.style.top = `${node.y}px`;
+                div.textContent = node.value;
+                container.appendChild(div);
+            });
+        }
+        
+        // دالة لإنشاء خطوات التنقل
+        function createOperationSteps(containerId, steps, currentStep) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            steps.forEach((step, index) => {
+                const div = document.createElement('div');
+                div.className = 'step-card';
+                if (index === currentStep) {
+                    div.classList.add('active');
+                }
+                div.textContent = step;
+                container.appendChild(div);
+            });
+        }
+        
+        // إنشاء الشجرة الرئيسية
+        const treeNodes = [
+            {value: '22', x: 200, y: 30},
+            {value: '15', x: 120, y: 90},
+            {value: '30', x: 280, y: 90},
+            {value: '5', x: 80, y: 150},
+            {value: '25', x: 160, y: 150},
+            {value: '35', x: 240, y: 150},
+            {value: '60', x: 320, y: 150}
+        ];
+        
+        const treeLines = [
+            {x: 200, y: 50, width: 80, rotation: 330},
+            {x: 200, y: 50, width: 80, rotation: 30},
+            {x: 120, y: 110, width: 40, rotation: 330},
+            {x: 280, y: 110, width: 40, rotation: 30}
+        ];
+        
+        // شجرة غير صحيحة
+        const incorrectTreeNodes = [
+            {value: '12', x: 200, y: 30},
+            {value: '10', x: 120, y: 90},
+            {value: '30', x: 280, y: 90},
+            {value: '2', x: 80, y: 150},
+            {value: '15', x: 160, y: 150},
+            {value: '22', x: 240, y: 150},
+            {value: '25', x: 320, y: 150}
+        ];
+        
+        // عند تحميل الصفحة
+        window.addEventListener('load', () => {
+            // رسم الأشجار الأساسية
+            drawTree('correctBST', treeNodes, treeLines);
+            drawTree('incorrectBST', incorrectTreeNodes, treeLines);
+            
+            // رسم شجرة البحث
+            drawTree('searchTree', treeNodes, treeLines, '20');
+            createOperationSteps('searchSteps', 
+                ['22 > 20 → اذهب لليسار', '15 < 20 → اذهب لليمين', '25 > 20 → اذهب لليسار', '20 = 20 → وجدت!'], 
+                3);
+            
+            // رسم شجرة الإضافة
+            const insertTreeNodes = [
+                {value: '8', x: 200, y: 30},
+                {value: '4', x: 120, y: 90},
+                {value: '15', x: 280, y: 90},
+                {value: '6', x: 160, y: 150}
+            ];
+            
+            const insertTreeLines = [
+                {x: 200, y: 50, width: 80, rotation: 330},
+                {x: 200, y: 50, width: 80, rotation: 30},
+                {x: 120, y: 110, width: 40, rotation: 30}
+            ];
+            
+            drawTree('insertTree', insertTreeNodes, insertTreeLines, '6');
+            createOperationSteps('insertSteps', 
+                ['أضف 8 (جذر)', 'أضف 4 (يسار 8)', 'أضف 15 (يمين 8)', 'أضف 6 (يمين 4)'], 
+                3);
+            
+            // رسم أشجار القيم القصوى
+            drawTree('minTree', treeNodes, treeLines, null, '5');
+            drawTree('maxTree', treeNodes, treeLines, null, null, '60');
+            
+            // رسم حالات الحذف
+            drawTree('deleteLeaf', treeNodes, treeLines, '5');
+            drawTree('deleteOneChild', treeNodes, treeLines, '25');
+            drawTree('deleteTwoChildren', treeNodes, treeLines, '15');
+            
+            // رسم شجرة للارتفاع
+            const heightTreeNodes = [
+                {value: '3', x: 200, y: 30},
+                {value: '1', x: 120, y: 90},
+                {value: '4', x: 280, y: 90},
+                {value: '2', x: 160, y: 150}
+            ];
+            
+            const heightTreeLines = [
+                {x: 200, y: 50, width: 80, rotation: 330},
+                {x: 200, y: 50, width: 80, rotation: 30},
+                {x: 120, y: 110, width: 40, rotation: 30}
+            ];
+            
+            drawTree('heightTree', heightTreeNodes, heightTreeLines);
+        });
+    </script>
+</body>
+</html>
